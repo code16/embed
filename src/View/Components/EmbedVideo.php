@@ -35,7 +35,11 @@ class EmbedVideo extends Component
 
     public function serviceComponentAttributes(): ComponentAttributeBag
     {
-        return $this->attributes->merge($this->service->viewData());
+        // merge() escapes values, which breaks object view data (e.g. the service) since Laravel 13.45
+        return new ComponentAttributeBag([
+            ...$this->attributes->getAttributes(),
+            ...$this->service->viewData(),
+        ]);
     }
 
     public function render()
