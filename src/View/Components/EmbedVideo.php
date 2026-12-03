@@ -6,7 +6,6 @@ use Code16\Embed\ServiceContract;
 use Code16\Embed\ServiceFactory;
 use Code16\Embed\ValueObjects\Url;
 use Illuminate\View\Component;
-use Illuminate\View\ComponentAttributeBag;
 
 class EmbedVideo extends Component
 {
@@ -33,9 +32,14 @@ class EmbedVideo extends Component
         return $this->service->fullViewName();
     }
 
-    public function serviceComponentAttributes(): ComponentAttributeBag
+    public function serviceViewName(): string
     {
-        return $this->attributes->merge($this->service->viewData());
+        return str_replace('::', '::components.', $this->serviceComponentName());
+    }
+
+    public function serviceViewData(): array
+    {
+        return $this->service->viewData();
     }
 
     public function render()
