@@ -4,8 +4,8 @@
  */
 @endphp
 
-@include($self->serviceViewName(), [
-    ...$self->serviceViewData(),
-    'attributes' => $attributes,
-    'autoplay' => $autoplay,
-])
+<x-dynamic-component
+    :component="$self->serviceComponentName()"
+    :attributes="$self->serviceComponentAttributes()"
+    :autoplay="$autoplay"
+/>

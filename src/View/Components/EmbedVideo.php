@@ -6,6 +6,7 @@ use Code16\Embed\ServiceContract;
 use Code16\Embed\ServiceFactory;
 use Code16\Embed\ValueObjects\Url;
 use Illuminate\View\Component;
+use Illuminate\View\ComponentAttributeBag;
 
 class EmbedVideo extends Component
 {
@@ -32,14 +33,13 @@ class EmbedVideo extends Component
         return $this->service->fullViewName();
     }
 
-    public function serviceViewName(): string
+    public function serviceComponentAttributes(): ComponentAttributeBag
     {
-        return str_replace('::', '::components.', $this->serviceComponentName());
-    }
-
-    public function serviceViewData(): array
-    {
-        return $this->service->viewData();
+        // merge() escapes values, which breaks object view data (e.g. the service) since Laravel 13.45
+        return new ComponentAttributeBag([
+            ...$this->attributes->getAttributes(),
+            ...$this->service->viewData(),
+        ]);
     }
 
     public function render()
