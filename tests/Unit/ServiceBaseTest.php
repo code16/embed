@@ -1,35 +1,17 @@
 <?php
 
-namespace Code16\Embed\Tests\Unit;
-
-use Code16\Embed\Tests\EmbedTestCase;
 use Code16\Embed\Tests\Fakes\Services\FakeServiceOne;
 use Code16\Embed\Tests\Fakes\Services\FakeServiceTwo;
 use Code16\Embed\ValueObjects\Url;
-use PHPUnit\Framework\Attributes\Test;
 
-class ServiceBaseTest extends EmbedTestCase
-{
-    #[Test]
-    public function it_can_guess_view_name()
-    {
-        $this->assertEquals(
-            'embed::services.fake-service-one',
-            (new FakeServiceOne(new Url('https://one.com')))->fullViewName()
-        );
+it('can guess view name', function () {
+    expect((new FakeServiceOne(new Url('https://one.com')))->fullViewName())
+        ->toBe('embed::services.fake-service-one')
+        ->and((new FakeServiceTwo(new Url('https://two.com')))->fullViewName())
+        ->toBe('embed::services.fake-service-two');
+});
 
-        $this->assertEquals(
-            'embed::services.fake-service-two',
-            (new FakeServiceTwo(new Url('https://two.com')))->fullViewName()
-        );
-    }
-
-    #[Test]
-    public function it_can_pass_view_data()
-    {
-        $this->assertEquals(
-            'bar',
-            (new FakeServiceOne(new Url('https://one.com')))->viewData()['foo']
-        );
-    }
-}
+it('can pass view data', function () {
+    expect((new FakeServiceOne(new Url('https://one.com')))->viewData()['foo'])
+        ->toBe('bar');
+});

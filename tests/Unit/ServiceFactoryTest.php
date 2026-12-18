@@ -1,38 +1,25 @@
 <?php
 
-namespace Code16\Embed\Tests\Unit;
-
 use Code16\Embed\ServiceFactory;
 use Code16\Embed\Services\Fallback;
-use Code16\Embed\Tests\EmbedTestCase;
 use Code16\Embed\Tests\Fakes\Services\FakeServiceOne;
 use Code16\Embed\Tests\Fakes\Services\FakeServiceTwo;
 use Code16\Embed\ValueObjects\Url;
-use PHPUnit\Framework\Attributes\Test;
 
-class ServiceFactoryTest extends EmbedTestCase
-{
-    #[Test]
-    public function it_can_get_a_service_by_url()
-    {
-        ServiceFactory::fake();
+it('can get a service by url', function () {
+    ServiceFactory::fake();
 
-        $this->assertInstanceOf(FakeServiceOne::class, ServiceFactory::getByUrl(new Url('https://one.com')));
-        $this->assertInstanceOf(FakeServiceTwo::class, ServiceFactory::getByUrl(new Url('https://two.com')));
-    }
+    expect(ServiceFactory::getByUrl(new Url('https://one.com')))->toBeInstanceOf(FakeServiceOne::class)
+        ->and(ServiceFactory::getByUrl(new Url('https://two.com')))->toBeInstanceOf(FakeServiceTwo::class);
+});
 
-    #[Test]
-    public function it_throws_an_exception_if_no_service_exists_to_handle_the_url()
-    {
-        ServiceFactory::fake();
+it('returns null if no service exists to handle the url', function () {
+    ServiceFactory::fake();
 
-        $this->assertNull(ServiceFactory::getByUrl(new Url('https://non-existing-service.com')));
-    }
+    expect(ServiceFactory::getByUrl(new Url('https://non-existing-service.com')))->toBeNull();
+});
 
-    #[Test]
-    public function it_can_get_a_fallback_service()
-    {
-        $this->assertInstanceOf(Fallback::class,
-            ServiceFactory::getFallback(new Url('https://non-existing-service.com')));
-    }
-}
+it('can get a fallback service', function () {
+    expect(ServiceFactory::getFallback(new Url('https://non-existing-service.com')))
+        ->toBeInstanceOf(Fallback::class);
+});

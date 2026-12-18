@@ -56,5 +56,5 @@ jobs:
       - name: Run Security Audit
         run: composer audit
 
-      - name: Execute tests (Unit and Feature tests) via PHPUnit
-        run: ./vendor/bin/phpunit
+      - name: Execute tests (Unit and Feature tests) via Pest
+        run: ./vendor/bin/pest

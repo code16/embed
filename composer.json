@@ -21,7 +21,9 @@
         "laravel/framework": "^12.0|^13.0",
         "laravel/pint": "^1.21",
         "orchestra/testbench": "^10.0|^11.0",
-        "phpunit/phpunit": "^10.0|^11.0|^12.0"
+        "pestphp/pest": "^3.0|^4.0",
+        "pestphp/pest-plugin-laravel": "^3.0|^4.0",
+        "phpunit/phpunit": "^11.0|^12.0"
     },
     "autoload": {
         "psr-4": {
@@ -34,7 +36,7 @@
         }
     },
     "scripts": {
-        "test": "phpunit",
+        "test": "vendor/bin/pest",
         "post-autoload-dump": [
             "@php vendor/bin/pint-config install"
         ]
@@ -50,6 +52,9 @@
         }
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
     }
 }

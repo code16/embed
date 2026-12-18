@@ -1,41 +1,23 @@
 <?php
 
-namespace Code16\Embed\Tests\Unit\ValueObjects;
-
-use Code16\Embed\Tests\EmbedTestCase;
 use Code16\Embed\ValueObjects\Url;
-use InvalidArgumentException;
-use PHPUnit\Framework\Attributes\Test;
 
-class UrlTest extends EmbedTestCase
-{
-    #[Test]
-    public function it_accepts_a_valid_url()
-    {
-        $this->assertInstanceOf(Url::class, new Url('https://example.org'));
-        $this->assertInstanceOf(Url::class, new Url('http://example.org'));
-    }
+it('accepts a valid url', function () {
+    expect(new Url('https://example.org'))->toBeInstanceOf(Url::class)
+        ->and(new Url('http://example.org'))->toBeInstanceOf(Url::class);
+});
 
-    #[Test]
-    public function it_throws_an_exception_for_an_invalid_url()
-    {
-        $this->expectException(InvalidArgumentException::class);
-        new Url('not-a-val..id-url');
-    }
+it('throws an exception for an invalid url', function () {
+    new Url('not-a-val..id-url');
+})->throws(InvalidArgumentException::class);
 
-    #[Test]
-    public function it_can_be_cast_to_a_string()
-    {
-        $url = new Url('https://example.org');
-        $this->assertEquals('https://example.org', (string) $url);
-    }
+it('can be cast to a string', function () {
+    expect((string) new Url('https://example.org'))->toBe('https://example.org');
+});
 
-    #[Test]
-    public function it_attempts_to_prepend_https_if_missing()
-    {
-        $url = new Url('example.org');
+it('attempts to prepend https if missing', function () {
+    $url = new Url('example.org');
 
-        $this->assertInstanceOf(Url::class, $url);
-        $this->assertEquals('https://example.org', (string) $url);
-    }
-}
+    expect($url)->toBeInstanceOf(Url::class)
+        ->and((string) $url)->toBe('https://example.org');
+});
