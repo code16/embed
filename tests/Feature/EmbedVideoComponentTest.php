@@ -1,32 +1,22 @@
 <?php
 
-namespace Code16\Embed\Tests\Feature;
-
-use Code16\Embed\Tests\EmbedTestCase;
 use Illuminate\Support\Facades\Blade;
-use PHPUnit\Framework\Attributes\Test;
+use Illuminate\Support\Facades\View;
 
-class EmbedVideoComponentTest extends EmbedTestCase
-{
-    protected function getEnvironmentSetUp($app)
-    {
-        $app['view']->addNamespace('embed', __DIR__.'/../../resources/views');
-    }
+beforeEach(function () {
+    View::replaceNamespace('embed', __DIR__.'/../../resources/views');
+});
 
-    #[Test]
-    public function it_renders_a_video_service_with_object_view_data()
-    {
-        $html = Blade::render('<x-embed-video url="https://www.youtube.com/watch?v=dQw4w9WgXcQ" class="foo" />');
+it('renders a video service with object view data', function () {
+    $html = Blade::render('<x-embed-video url="https://www.youtube.com/watch?v=dQw4w9WgXcQ" class="foo" />');
 
-        $this->assertStringContainsString('dQw4w9WgXcQ', $html);
-        $this->assertStringContainsString('foo', $html);
-    }
+    expect($html)
+        ->toContain('dQw4w9WgXcQ')
+        ->toContain('foo');
+});
 
-    #[Test]
-    public function it_renders_the_fallback_service()
-    {
-        $html = Blade::render('<x-embed-video url="https://example.com/some-video" />');
+it('renders the fallback service', function () {
+    $html = Blade::render('<x-embed-video url="https://example.com/some-video" />');
 
-        $this->assertStringContainsString('Unknown embed url', $html);
-    }
-}
+    expect($html)->toContain('Unknown embed url');
+});

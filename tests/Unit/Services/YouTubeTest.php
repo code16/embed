@@ -1,46 +1,44 @@
 <?php
 
-namespace Code16\Embed\Tests\Unit\Services;
-
 use Code16\Embed\Services\YouTube;
+use Code16\Embed\ValueObjects\Url;
 
-class YouTubeTest extends ServiceTestCase
-{
-    protected function serviceClass(): string
-    {
-        return YouTube::class;
-    }
+beforeEach(function () {
+    $this->service = new YouTube(new Url('https://youtu.be/MsiSPo2s3H4'));
+});
 
-    protected function expectedViewName(): string
-    {
-        return 'youtube';
-    }
+it('renders the correct view', function () {
+    expect($this->service->fullViewName())->toBe('embed::services.youtube');
+});
 
-    protected function expectedViewData(): array
-    {
-        return [
-            'service' => 'MsiSPo2s3H4',
-        ];
-    }
+it('detects appropriate urls', function () {
+    $validUrls = [
+        'https://youtu.be/MsiSPo2s3H4',
+        'https://www.youtube.com/embed/MsiSPo2s3H4',
+        'https://www.youtube.com/watch?v=MsiSPo2s3H4',
+        'https://www.youtube.com/?v=MsiSPo2s3H4',
+        'https://www.youtube.com/v/MsiSPo2s3H4',
+        'https://www.youtube.com/e/MsiSPo2s3H4',
+        'https://www.youtube.com/user/username#p/u/11/MsiSPo2s3H4',
+        'https://www.youtube.com/sandalsResorts#p/c/54B8C800269D7C1B/0/MsiSPo2s3H4',
+        'https://www.youtube.com/watch?feature=player_embedded&v=MsiSPo2s3H4',
+        'https://www.youtube.com/?feature=player_embedded&v=MsiSPo2s3H4',
+    ];
 
-    protected function validUrls(): array
-    {
-        return [
-            'https://youtu.be/MsiSPo2s3H4',
-            'https://www.youtube.com/embed/MsiSPo2s3H4',
-            'https://www.youtube.com/watch?v=MsiSPo2s3H4',
-            'https://www.youtube.com/?v=MsiSPo2s3H4',
-            'https://www.youtube.com/v/MsiSPo2s3H4',
-            'https://www.youtube.com/e/MsiSPo2s3H4',
-            'https://www.youtube.com/user/username#p/u/11/MsiSPo2s3H4',
-            'https://www.youtube.com/sandalsResorts#p/c/54B8C800269D7C1B/0/MsiSPo2s3H4',
-            'https://www.youtube.com/watch?feature=player_embedded&v=MsiSPo2s3H4',
-            'https://www.youtube.com/?feature=player_embedded&v=MsiSPo2s3H4',
-        ];
+    foreach ($validUrls as $url) {
+        expect($this->service->detect(new Url($url)))->toBeTrue("Service didn't correctly detect: $url");
     }
+});
 
-    protected function expectedEmbedUrl(bool $autoplay = false): string
-    {
-        return 'https://www.youtube-nocookie.com/embed/MsiSPo2s3H4?autoplay='.($autoplay ? 1 : 0);
-    }
-}
+it('has expected view data', function () {
+    $viewData = $this->service->viewData();
+
+    expect($viewData)->toHaveKey('service')
+        ->and($viewData['service'])->toBeInstanceOf(YouTube::class)
+        ->and($viewData['service']->videoId())->toBe('MsiSPo2s3H4');
+});
+
+it('generates the expected embed url', function () {
+    expect($this->service->embedUrl())->toBe('https://www.youtube-nocookie.com/embed/MsiSPo2s3H4?autoplay=0')
+        ->and($this->service->embedUrl(true))->toBe('https://www.youtube-nocookie.com/embed/MsiSPo2s3H4?autoplay=1');
+});

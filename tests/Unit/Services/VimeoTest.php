@@ -1,50 +1,43 @@
 <?php
 
-namespace Code16\Embed\Tests\Unit\Services;
-
 use Code16\Embed\Services\Vimeo;
+use Code16\Embed\ValueObjects\Url;
 use Illuminate\Support\Facades\Http;
 
-class VimeoTest extends ServiceTestCase
-{
-    protected function setUp(): void
-    {
-        parent::setUp();
+beforeEach(function () {
+    Http::fake([
+        'vimeo.com/api/oembed.json*' => Http::response([
+            'html' => '<iframe src="https://player.vimeo.com/video/295522327?h=7c6d5c70c8&amp;app_id=122963" width="640" height="360"></iframe>',
+            'thumbnail_url' => 'https://i.vimeocdn.com/video/thumb.jpg',
+        ]),
+    ]);
 
-        Http::fake([
-            'vimeo.com/api/oembed.json*' => Http::response([
-                'html' => '<iframe src="https://player.vimeo.com/video/295522327?h=7c6d5c70c8&amp;app_id=122963" width="640" height="360"></iframe>',
-                'thumbnail_url' => 'https://i.vimeocdn.com/video/thumb.jpg',
-            ]),
-        ]);
-    }
+    $this->service = new Vimeo(new Url('https://vimeo.com/295522327'));
+});
 
-    protected function serviceClass(): string
-    {
-        return Vimeo::class;
-    }
+it('renders the correct view', function () {
+    expect($this->service->fullViewName())->toBe('embed::services.vimeo');
+});
 
-    protected function expectedViewName(): string
-    {
-        return 'vimeo';
-    }
+it('detects appropriate urls', function () {
+    $validUrls = [
+        'https://vimeo.com/295522327',
+    ];
 
-    protected function expectedViewData(): array
-    {
-        return [
-            'service' => '295522327',
-        ];
+    foreach ($validUrls as $url) {
+        expect($this->service->detect(new Url($url)))->toBeTrue("Service didn't correctly detect: $url");
     }
+});
 
-    protected function validUrls(): array
-    {
-        return [
-            'https://vimeo.com/295522327',
-        ];
-    }
+it('has expected view data', function () {
+    $viewData = $this->service->viewData();
 
-    protected function expectedEmbedUrl(bool $autoplay = false): string
-    {
-        return 'https://player.vimeo.com/video/295522327?h=7c6d5c70c8&app_id=122963&autoplay='.($autoplay ? 1 : 0);
-    }
-}
+    expect($viewData)->toHaveKey('service')
+        ->and($viewData['service'])->toBeInstanceOf(Vimeo::class)
+        ->and($viewData['service']->videoId())->toBe('295522327');
+});
+
+it('generates the expected embed url', function () {
+    expect($this->service->embedUrl())->toBe('https://player.vimeo.com/video/295522327?h=7c6d5c70c8&app_id=122963&autoplay=0')
+        ->and($this->service->embedUrl(true))->toBe('https://player.vimeo.com/video/295522327?h=7c6d5c70c8&app_id=122963&autoplay=1');
+});

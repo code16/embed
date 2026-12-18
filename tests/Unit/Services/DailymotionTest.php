@@ -1,39 +1,37 @@
 <?php
 
-namespace Code16\Embed\Tests\Unit\Services;
-
 use Code16\Embed\Services\Dailymotion;
+use Code16\Embed\ValueObjects\Url;
 
-class DailymotionTest extends ServiceTestCase
-{
-    protected function serviceClass(): string
-    {
-        return Dailymotion::class;
-    }
+beforeEach(function () {
+    $this->service = new Dailymotion(new Url('https://www.dailymotion.com/video/12345'));
+});
 
-    protected function expectedViewName(): string
-    {
-        return 'dailymotion';
-    }
+it('renders the correct view', function () {
+    expect($this->service->fullViewName())->toBe('embed::services.dailymotion');
+});
 
-    protected function expectedViewData(): array
-    {
-        return [
-            'service' => '12345',
-        ];
-    }
+it('detects appropriate urls', function () {
+    $validUrls = [
+        'https://www.dailymotion.com/video/12345',
+        'https://www.dailymotion.com/video/12345?playlist=67890',
+        'https://dai.ly/12345',
+    ];
 
-    protected function validUrls(): array
-    {
-        return [
-            'https://www.dailymotion.com/video/12345',
-            'https://www.dailymotion.com/video/12345?playlist=67890',
-            'https://dai.ly/12345',
-        ];
+    foreach ($validUrls as $url) {
+        expect($this->service->detect(new Url($url)))->toBeTrue("Service didn't correctly detect: $url");
     }
+});
 
-    protected function expectedEmbedUrl(bool $autoplay = false): string
-    {
-        return 'https://www.dailymotion.com/embed/video/12345?autoplay='.($autoplay ? 1 : 0);
-    }
-}
+it('has expected view data', function () {
+    $viewData = $this->service->viewData();
+
+    expect($viewData)->toHaveKey('service')
+        ->and($viewData['service'])->toBeInstanceOf(Dailymotion::class)
+        ->and($viewData['service']->videoId())->toBe('12345');
+});
+
+it('generates the expected embed url', function () {
+    expect($this->service->embedUrl())->toBe('https://www.dailymotion.com/embed/video/12345?autoplay=0')
+        ->and($this->service->embedUrl(true))->toBe('https://www.dailymotion.com/embed/video/12345?autoplay=1');
+});
